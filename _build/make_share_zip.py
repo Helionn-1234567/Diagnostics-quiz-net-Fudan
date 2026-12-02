@@ -16,6 +16,7 @@ OUT_DIR = os.path.dirname(ROOT)
 FILES = [
     "README.md",
     "CHANGELOG.md",
+    "GitHub怎么看.md",
     "更新说明.txt",
     "启动网页.bat",
     "保存版本.bat",
