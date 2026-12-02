@@ -1,0 +1,29 @@
+# ===== 不进版本库的东西（体积大、可再生成）=====
+
+# 题库备份：每次改动都会自动存一份，几十 MB，没必要进仓库
+_build/backups/
+*.bak
+data/*.bak
+
+# OCR 中间产物与构建缓存（从原始 PDF 可重新生成）
+_build/explain/
+_build/parsed_raw.json
+_build/textbook_pages.json
+_build/tb_index.json
+_build/evidence.json
+_build/exbook_pages.json
+
+# 临时文件与压缩包
+_versions/
+_ziptest/
+*.zip
+*.tmp
+_build/shot_*.png
+
+# 旧目录（空壳）
+新建文件夹/
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store

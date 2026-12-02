@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>诊断学 · 习题训练</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">诊</span>
+    <div class="brand-txt">
+      <h1>诊断学 · 习题训练</h1>
+      <p id="brand-sub">复旦版习题集 · 教材第10版</p>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="practice">练习</button>
+    <button class="tab" data-view="exam">自测</button>
+    <button class="tab" data-view="recite">背题</button>
+    <button class="tab" data-view="wrong">错题本</button>
+    <button class="tab" data-view="fav">收藏</button>
+    <button class="tab" data-view="stats">统计</button>
+    <button class="tab" data-view="search">检索</button>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn mobile-only" id="btn-filter" title="筛选">☰</button>
+    <button class="icon-btn" id="btn-export" title="导出进度">⇩</button>
+    <button class="icon-btn" id="btn-import" title="导入进度">⇧</button>
+    <button class="icon-btn" id="btn-help" title="快捷键">?</button>
+    <input type="file" id="file-import" accept=".json" hidden>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-block">
+      <h3>章节</h3>
+      <div class="chapter-list" id="chapter-list"></div>
+    </div>
+    <div class="side-block">
+      <h3>题型</h3>
+      <div class="type-list" id="type-list">
+        <label><input type="checkbox" value="single" checked><span>单项选择</span></label>
+        <label><input type="checkbox" value="match" checked><span>配伍选择</span></label>
+        <label><input type="checkbox" value="multi" checked><span>多项选择</span></label>
+        <label><input type="checkbox" value="term" checked><span>名词解释</span></label>
+        <label><input type="checkbox" value="essay" checked><span>问答题</span></label>
+      </div>
+    </div>
+    <div class="side-block">
+      <h3>范围</h3>
+      <div class="type-list">
+        <label><input type="radio" name="scope" value="all" checked><span>全部题目</span></label>
+        <label><input type="radio" name="scope" value="undone"><span>未做过</span></label>
+        <label><input type="radio" name="scope" value="wrong"><span>做错过</span></label>
+        <label><input type="radio" name="scope" value="fav"><span>已收藏</span></label>
+      </div>
+    </div>
+  </aside>
+
+  <section class="content" id="content"></section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" id="modal-box"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/meta.js"></script>
+<script src="data/bank.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
