@@ -855,7 +855,7 @@
     var ex = $("#btn-export-fix"); if (ex) ex.addEventListener("click", exportFixes);
     var cl = $("#btn-clear-fix");
     if (cl) cl.addEventListener("click", function () {
-      if (!confirm("清空全部校正，所有题目恢复 OCR 原文？（不可撤销，建议先导出补丁）")) return;
+      if (!confirm("清空全部校正？\n\n这些题会回到题库原本的文字，你在这里的改动会被删除（不可撤销）。\n做题记录、错题本、收藏、标记有误都不受影响。\n建议先「导出校正补丁」留一份。")) return;
       S.qfix = {}; save(); applyAllFixes(); render(); toast("已清空校正");
     });
   }
