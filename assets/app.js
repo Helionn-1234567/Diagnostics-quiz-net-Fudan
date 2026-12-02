@@ -69,6 +69,18 @@
     var c = META.chapters.filter(function (x) { return x.n === n; })[0];
     return c ? c.title : ("第" + n + "章");
   }
+  /* 题号：c + 两位章号 + q + 三位题号，如 c10q057 */
+  function idOf(ch, no) { return "c" + pad(ch) + "q" + ("00" + no).slice(-3); }
+  /* 把用户输入的题号解析成 {ch,no}；不是题号就返回 null */
+  function parseIdQuery(s) {
+    var t = (s || "").trim();
+    if (!t || /\s/.test(t)) return null;  // 带空格一律当关键词
+    var m = t.match(/^c\s*(\d{1,2})\s*q\s*(\d{1,4})$/i) ||
+      t.match(/^c(\d{1,2})[-_](\d{1,4})$/i) ||
+      t.match(/^(\d{1,2})[-_:：.](\d{1,4})$/);
+    if (!m) return null;
+    return { ch: parseInt(m[1], 10), no: parseInt(m[2], 10) };
+  }
   function isChoice(q) { return q.type === "single" || q.type === "match" || q.type === "multi"; }
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -957,8 +969,8 @@
     return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + kw.length)) + "</mark>" + esc(text.slice(i + kw.length));
   }
   function renderSearch() {
-    var html = '<div class="card"><h2>检索</h2><p class="sub">可检索题干、选项、答案、解析与教材章节；支持多个关键词（空格分隔，需全部命中）。</p>';
-    html += '<div class="btn-row"><input id="q-input" type="search" placeholder="例如：湿啰音 / 二尖瓣狭窄 / 三凹征 / 心电图 ST段" value="' + esc(lastSearch) + '" style="flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px">';
+    var html = '<div class="card"><h2>检索</h2><p class="sub">可检索题干、选项、答案、解析与教材章节；支持多个关键词（空格分隔，需全部命中）。想直达某道题，直接输入题号，如 <b>c10q057</b> 或 <b>10-57</b>。</p>';
+    html += '<div class="btn-row"><input id="q-input" type="search" placeholder="例如：湿啰音 / 二尖瓣狭窄 / 题号 c10q057" value="' + esc(lastSearch) + '" style="flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px">';
     html += '<button class="btn primary" id="btn-search">搜索</button></div>';
     html += '<div class="chips" id="search-chips">';
     html += '<span class="chip' + (searchCh === 0 ? " on" : "") + '" data-sch="0">全部章节</span>';
@@ -967,10 +979,55 @@
     html += '<div id="search-results">' + searchResultsHTML() + "</div></div>";
     return html;
   }
+  /* 按题号命中时，直接把这道题整页摊开：题干、选项、答案、解析 */
+  function idCardHTML(q) {
+    var h = '<div class="card" style="margin-top:14px">';
+    h += '<div class="qhead" style="margin:0 0 10px">';
+    h += '<span class="tag ok">题号命中</span><span class="tag">' + esc(chName(q.ch)) + "</span><span class=\"tag\">" + typeName(q.type) + "</span>";
+    if (q.fixed) h += '<span class="tag warn">已校正</span>';
+    h += '<span class="qid">' + esc(q.id) + "</span>";
+    h += '<span style="margin-left:auto" class="sub">第 ' + q.ch + " 章第 " + q.no + " 题</span>";
+    h += "</div>";
+    if (q.groupStem) h += '<div class="groupbox"><div class="grouptitle">共用题干 / 共用选项</div>' + esc(q.groupStem) + "</div>";
+    h += '<div class="qstem">' + esc(q.stem) + "</div>";
+    if (isChoice(q) && q.opts && q.opts.length) {
+      var ansSet = (q.ans || "").split("");
+      h += '<div class="opts">';
+      q.opts.forEach(function (o) {
+        var right = ansSet.indexOf(o.k) >= 0;
+        h += '<div class="opt' + (right ? " right" : " dim") + '"><span class="k">' + o.k + "</span>" +
+          '<span class="t">' + esc(o.t) + (right ? '<span class="mark">正确</span>' : "") + "</span></div>";
+      });
+      h += "</div>";
+    }
+    h += '<div class="explain">';
+    if (isChoice(q)) h += "<h4>答案</h4><p><b>" + esc(q.ans || "") + "</b></p>";
+    if (q.answerText) h += '<h4>参考答案</h4><p class="book-exp" style="white-space:pre-wrap">' + esc(q.answerText) + "</p>";
+    if (q.aiExplain) h += "<h4>解析</h4><p>" + esc(q.aiExplain) + "</p>";
+    if (q.bookExplain) h += '<h4>书上题解</h4><p class="book-exp">' + esc(q.bookExplain) + "</p>";
+    h += "</div>";
+    h += '<div class="btn-row" style="margin-top:14px">';
+    h += '<button class="btn primary" data-open="' + q.id + '">打开这道题（可作答）</button>';
+    h += '<button class="btn" data-fix="' + q.id + '">✎ 纠错</button>';
+    h += "</div></div>";
+    return h;
+  }
   var searchCh = 0;
   function searchResultsHTML() {
+    var pid = parseIdQuery(lastSearch);
+    if (pid) {
+      var hit = byId[idOf(pid.ch, pid.no)];
+      if (!hit) {
+        var c = META.chapters.filter(function (x) { return x.n === pid.ch; })[0];
+        var hint = c ? ("第 " + pid.ch + " 章共 " + c.count + " 题，题号应在 1–" + c.count + " 之间。")
+          : "全书共 " + META.chapters.length + " 章（c01–c" + pad(META.chapters.length) + "）。";
+        return '<div class="empty">没有找到题号 <b>' + esc((lastSearch || "").trim()) + "</b><br>" +
+          '<span class="sub">' + hint + "可写成 c10q057 或 10-57</span></div>";
+      }
+      return idCardHTML(hit);
+    }
     var kws = (lastSearch || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!kws.length) return '<div class="empty">输入关键词开始检索</div>';
+    if (!kws.length) return '<div class="empty">输入关键词或题号开始检索</div>';
     var idx = buildSearchIndex();
     var hits = [];
     for (var i = 0; i < idx.length; i++) {
@@ -993,12 +1050,18 @@
   }
   function bindSearch() {
     var inp = $("#q-input");
-    var go = function () {
-      lastSearch = inp.value;
-      $("#search-results").innerHTML = searchResultsHTML();
+    var bindResults = function () {
       document.querySelectorAll("#search-results [data-open]").forEach(function (n) {
         n.addEventListener("click", function () { openSingle(n.getAttribute("data-open")); });
       });
+      document.querySelectorAll("#search-results [data-fix]").forEach(function (n) {
+        n.addEventListener("click", function () { openFix(n.getAttribute("data-fix")); });
+      });
+    };
+    var go = function () {
+      lastSearch = inp.value;
+      $("#search-results").innerHTML = searchResultsHTML();
+      bindResults();
     };
     if (go) { $("#btn-search").addEventListener("click", go); }
     if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
@@ -1010,9 +1073,7 @@
         if (go) go(); else $("#search-results").innerHTML = searchResultsHTML();
       });
     });
-    document.querySelectorAll("#search-results [data-open]").forEach(function (n) {
-      n.addEventListener("click", function () { openSingle(n.getAttribute("data-open")); });
-    });
+    bindResults();
   }
 
   /* ---------------- bind per view ---------------- */
