@@ -73,3 +73,4 @@
   · 想看历史：双击「查看历史.bat」。想退回某天：把那一行发我，或 git reset。
   · 想同步到 GitHub / Gitee：见 README 第十一节（推荐 GitHub Desktop，全程点鼠标）。
   · 注意：_build\backups\ 与 OCR 中间产物不进版本库，所以每次只增一两 MB。
+  · 改完要发给别人：双击「打包分享包.bat」，生成分享包与 GitHub Release 附件（同名，链接可固定）。

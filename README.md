@@ -103,10 +103,12 @@
 ├── 更新说明.txt                  升级/换版本的步骤摘要（内容与第六节一致）
 ├── 保存版本.bat                  双击存档一次改动（git 提交，见第十一节）
 ├── 查看历史.bat                  看历次存档记录
+├── 打包分享包.bat                重新生成给别人用的压缩包（同时输出 GitHub Release 附件）
 ├── docs/                         截图（README 用，删掉不影响使用）
 └── _build/                       构建与校验脚本、原始解析中间文件
     ├── apply_fixes.py            把网页导出的「校正补丁」合并回 data/bank.js
     ├── save_version.py           保存版本的实现（供 bat 调用）
+    ├── make_share_zip.py         打包分享包（供 bat 调用）
     └── backups/                  每次合并前自动备份的旧题库（bank.js.bak-时间戳，不进版本库）
 ```
 
@@ -385,12 +387,44 @@ git reset --hard 提交号            :: 整个目录都退回去（谨慎）
 4. 右上 `Publish repository` → 名称随便（如 `diagnostics-quiz`）→ **勾上 "Keep this code private"** → Publish
 5. 以后每次改完：打开它 → 左下 Summary 写一句 → `Commit to main` → `Push origin`
 
-**Gitee：** 新建私有仓库 → 复制 HTTPS 地址 → 把地址发我，我用 `git remote add origin` + `git push -u origin master` 配好；之后 `保存版本.bat` 会自动推送，不用再管。
+**Gitee：** 新建私有仓库 → 复制 HTTPS 地址 → 把地址发我，我用 `git remote add origin` + `git push -u origin main` 配好；之后 `保存版本.bat` 会自动推送，不用再管。
 
 ### 11.4 几个要注意的点
 
 - **建议设私有仓库**：题库内容供自己复习，没必要公开；私有仓库一样有完整历史。
 - **单个文件上限 100 MB**：`bank.js` 3.8 MB 很安全；千万别把 `_build\backups\`（49 MB）传上去，`.gitignore` 已经挡住了。
 - **换电脑**：`git clone` 下来就是最新完整版（含脚本和文档）；但**做题进度不在仓库里**，它存在浏览器里，换设备仍要用网页右上角 `⇩` / `⇧` 迁移。
-- **分享给别人**：继续用 `D:/DsWork/诊断学习题_分享版.zip`，它只挑 10 个必需文件，不含 `.git` 和 `_build`。
+- **分享给别人**：双击 `打包分享包.bat` 重新生成 `D:/DsWork/诊断学习题_分享版.zip`（17 个文件，只挑做题与说明需要的，不含 `.git`、不含题库备份），发微信用它；GitHub Release 附件用同内容的 `diagnostics-quiz.zip`。
 - **版本号**：小修小改 `v1.x` 递增；换题库、重构结构才上 `v2.0`。`CHANGELOG.md` 顶部与 `data/meta.js` 的 `ver` 必须一致，否则页面显示会跟记录对不上。
+
+### 11.5 上传之后，链接怎么发给别人
+
+**可以，链接发出去别人就能下最新版。** 但 GitHub 有几种「最新版」链接，差别不小：
+
+| 链接形式 | 长什么样 | 特点 |
+| --- | --- | --- |
+| 仓库首页 | `github.com/你/仓库名` | 别人还要点绿色的 `Code → Download ZIP`，两步 |
+| 最新代码包 | `github.com/你/仓库名/archive/refs/heads/main.zip` | 一点就开始下载当前最新代码；解压出来是「仓库名-main」文件夹 |
+| **Release 固定直链**（推荐） | `github.com/你/仓库名/releases/latest/download/diagnostics-quiz.zip` | 文件名永远不变，可以写死在群公告里；每次发新版只换附件，老链接照样指向新版 |
+
+第三条最适合「长期分享给同学」，做法：
+
+1. 双击 **`打包分享包.bat`** → 生成 `D:/DsWork/diagnostics-quiz.zip`（同时还有中文名的分享包，发微信用）
+2. 打开仓库网页 → 右侧 `Releases` → `Draft a new release`
+3. Tag 填 `v1.6`，点 `Create new tag on publish`；标题随便写一句
+4. 把 `diagnostics-quiz.zip` 拖进下方的附件框 → `Publish release`
+5. 固定直链立刻生效。下次升到 v1.7，附件**仍用同名**上传，链接不变
+
+**三个必须知道的坑：**
+
+- **私有仓库的链接别人打不开（404）。** 要分享就得把仓库改成 public：`Settings → 最下方 Danger Zone → Change visibility → Make public`。不想公开，就继续用微信/网盘发 zip，别发链接。
+- **国内访问 GitHub 经常很慢甚至打不开**，同学未必下得动。比较稳的做法是「GitHub 存档 + 网盘/微信发 zip」两条腿走路。
+- GitHub 自动打的代码包**不含 `.git`**，也不含被忽略的备份；解压后顶层目录叫 `仓库名-main`，里面 `html`、`assets`、`data` 仍然同级，直接双击 html 就能用，不影响。
+
+**更省事的可选方案：GitHub Pages。** 仓库 `Settings → Pages` → Source 选 `main` / `/ (root)` → 保存，几分钟后得到一个网址：
+
+```
+https://你.github.io/仓库名/复旦版习题集网页练习.html
+```
+
+同学点开就能直接做题，不用下载解压。代价：仓库必须 public；国内访问 github.io 也不稳定；而且这是**另一个域名**，做题记录与你本地 `file://` 打开的那套互不相通。
