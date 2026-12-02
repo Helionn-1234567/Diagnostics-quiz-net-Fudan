@@ -27,3 +27,6 @@ _build/shot_*.png
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 临时输出
+_build/_*.txt
