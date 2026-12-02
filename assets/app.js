@@ -969,7 +969,7 @@
     return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + kw.length)) + "</mark>" + esc(text.slice(i + kw.length));
   }
   function renderSearch() {
-    var html = '<div class="card"><h2>检索</h2><p class="sub">可检索题干、选项、答案、解析与教材章节；支持多个关键词（空格分隔，需全部命中）。想直达某道题，直接输入题号，如 <b>c10q057</b> 或 <b>10-57</b>。</p>';
+    var html = '<div class="card"><h2>检索</h2><p class="sub">可检索题干、选项、答案、解析与教材章节；支持多个关键词（空格分隔，需全部命中）。想直达某道题，直接输入题号，如 <b style="white-space:nowrap">c10q057</b> 或 <b style="white-space:nowrap">10-57</b>。</p>';
     html += '<div class="btn-row"><input id="q-input" type="search" placeholder="例如：湿啰音 / 二尖瓣狭窄 / 题号 c10q057" value="' + esc(lastSearch) + '" style="flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px">';
     html += '<button class="btn primary" id="btn-search">搜索</button></div>';
     html += '<div class="chips" id="search-chips">';
