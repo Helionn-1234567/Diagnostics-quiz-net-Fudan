@@ -1,13 +1,2 @@
-# 统一换行，避免跨机器改动整文件
-* text=auto
-
-# bat 是 GBK 编码，按二进制原样保存，防止换行/编码被改写
+# .bat 是 GBK 编码，按二进制原样保存，避免换行被改写
 *.bat -text
-*.cmd -text
-
-*.py text eol=lf
-*.js text eol=lf
-*.css text eol=lf
-*.html text eol=lf
-*.md text eol=lf
-*.json text eol=lf
